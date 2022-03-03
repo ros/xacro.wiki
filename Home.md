@@ -59,7 +59,7 @@ Dollar-braces `${•}` allow evaluation of arbitrary python expressions. This al
   [`all`](https://docs.python.org/3/library/functions.html#all), [`any`](https://docs.python.org/3/library/functions.html#any), [`complex`](https://docs.python.org/3/library/functions.html#complex), [`divmod`](https://docs.python.org/3/library/functions.html#divmod), [`enumerate`](https://docs.python.org/3/library/functions.html#enumerate), [`filter`](https://docs.python.org/3/library/functions.html#filter), [`frozenset`](https://docs.python.org/3/library/functions.html#frozenset), [`hash`](https://docs.python.org/3/library/functions.html#hash), [`isinstance`](https://docs.python.org/3/library/functions.html#isinstance), [`issubclass`](https://docs.python.org/3/library/functions.html#issubclass),
   [`ord`](https://docs.python.org/3/library/functions.html#ord), [`repr`](https://docs.python.org/3/library/functions.html#repr), [`reversed`](https://docs.python.org/3/library/functions.html#reversed), [`slice`](https://docs.python.org/3/library/functions.html#slice), [`set`](https://docs.python.org/3/library/functions.html#func-set), [`sum`](https://docs.python.org/3/library/functions.html#sum), [`tuple`](https://docs.python.org/3/library/functions.html#func-tuple), [`type`](https://docs.python.org/3/library/functions.html#type), [`zip`](https://docs.python.org/3/library/functions.html#zip)
   - xacro-specific functions are available within the `xacro` namespace:
-    - `load_yaml(file)`: load a `.yaml` file and expose its content as a _dotified_ dictonary (or list)  
+    - [`load_yaml(file)`](#loadyaml): load a `.yaml` file and expose its content as a _dotified_ dictonary (or list)  
       This is useful for larger sets of parameters, e.g. calibration settings.
     - `dotify(dict)`: Facilitate dictionary access by providing dotified member access: `d.member ≡ d['member']`
     - `[message,warning,error](*args, print_location=[True|False])`: `print(*args)` a message to `stderr`.  
@@ -71,8 +71,13 @@ Dollar-braces `${•}` allow evaluation of arbitrary python expressions. This al
     However, to reduce namespace pollution, most symbols are available via a namespace only.
 
 Note that due to limitations of the xacro parser, you cannot nest `${•}` expressions.
-More specifically, dollar-braces expressions must not contain braces itself. 
+More specifically, dollar-braces expressions must not contain braces themselves. 
 For this reason, it is not possible to use the python notation `{"a": 1, "b": 2}` to declare a dictionary.
+Use `${dict(a=1, b=2)}` instead.
+
+## Escaping $
+
+If you want to have a literal `${` or `$(` in the final document, you should escape the dollar sign as `$${` or `$$(`.
 
 ## Evaluation order
 
@@ -107,9 +112,9 @@ To insert the block(s) somewhere, use the `xacro:insert_block` tag:
 
 The main feature of `xacro` is its support for macros. Define macros with the `xacro:macro` tag, and specify the macro `name` and the list of parameters, a list of white-space separated names. These parameters become macro-local properties.
 
-The following example declares a macro called `my_macro` with parameters `name`, `block1`, `block2`, and `block3`. While `name` is a textual property to be used via `${name}`, the starred parameters are XML block properties, inserted via `<xacro:insert_block name="param"/>`. These block parameters come in two flavours:
-- single-starred, e.g. `*block1`: the block is inserted as is
-- double-starred, e.g. `**block2`: only the block's content is inserted. It's root tag (and all its attributes) will be discarded.
+The following example declares a macro called `my_macro` with parameters `name`, `block1`, `block2`, and `block3`. While `name` is a textual property to be used via `${name}`, the starred parameters are XML block properties, inserted via `<xacro:insert_block name="param"/>`. These block parameters come in two flavors:
+- single-starred, e.g. `*block1`: the block will be inserted as-is.
+- double-starred, e.g. `**block2`: only the block's content is inserted. Its root tag (and all its attributes) will be discarded.
 
 Block parameters will be associated to provided blocks in positional order. Use can use blocks multiple times, of course, and re-order them arbitrarily.
 ```xml
@@ -157,9 +162,9 @@ It is possible to declare default values for textual macro parameters:
 `<xacro:macro name="foo" params="x:=${x} y:=${2*y} z:=0 text:='some text' N:=${None}"/>`
 
 Note, that properties from outer scope are automatically available within macros.  
-Sometimes you want to inherit an outer-scope property's value, _if it exists_, and fallback to some default otherwise. To facilitate this common use case, there is the `^|` syntax:
+Sometimes you want to inherit an outer-scope property's value, _if it exists_, and fall back to some default otherwise. To facilitate this common use case, there is the `^|` syntax:
 `<xacro:macro name="foo" params="x:=^ y:=^|${2*x}">`
-The caret `^` indicates to use the outer-scope property (with same name). The pipe `|` indicates to use the given fallback if the property is not defined in the outer scope.
+The caret `^` indicates to use the outer-scope property (with the same name). The pipe `|` indicates to use the given fallback if the property is not defined in the outer scope.
 
 # Scopes and namespaces
 
@@ -170,11 +175,12 @@ This means that a macro opens a new scope for macro and property names. Defining
 
 Much like in `python` property and macro names from an outer scope are still accessible within a macro (which could be considered the equivalent of a python function). However, if an existing name is redefined within the macro, this new definition will override the outer scope's definition within the local scope of the macro. Obviously, scopes are organized hierarchically (as you can declare macros within macros).
 
-Sometimes, it is handy to return the result of some computation within a macro to the outer scope. To this end, one can use the optional attribute `scope="parent | global"` in the property definition to perform the property definiton within the outer (or global) scope:  
+Sometimes, it is handy to return the result of some computation within a macro to the outer scope. To this end, one can use the optional attribute `scope="parent | global"` in the property definition to perform the property definition within the outer (or global) scope:  
 `<xacro:property name="result" value='42' scope="parent" />`
 
-# Including other xacro files
+# Including files
 
+## `<xacro:include>`
 You can include other xacro files using the `xacro:include` tag:
 
 ```xml
@@ -192,6 +198,70 @@ Macros and properties included from files are imported into the current scope by
 Subsequently, you can access the namespaced macros and properties via:
 `other.macro` and `other.property`.
 
+## `load_yaml()`
+
+Instead of defining property dictionaries manually like `${dict(a=1, sub=dict(b=2))}`, you can load them from `.yaml` files as well:
+```xml
+<xacro:property name="yaml_file" value="$(find package)/config/props.yaml" />
+<xacro:property name="props" value="${load_yaml(yaml_file)}"/>
+```
+This is particularly useful for large sets of configuration parameters or calibration data, as editing `.yaml` is much cleaner than writing python code. 
+The content of the .yaml file is provided as a scalar, list, or dictionary as usual. 
+For convenience, access to dictionary members is dotified, i.e. members can be accessed via `props.member` instead of `props['member']`.
+
+# Control Structures
+## Conditional blocks: xacro:if, xacro:unless
+`xacro` provides conditional blocks to enable things like configurable robots or loading different Gazebo plugins. It follows this syntax:
+
+```xml
+<xacro:if value="<expression>">
+	... some xml code here ...
+</xacro:if>
+<xacro:unless value="<expression>">
+	... some xml code here ...
+</xacro:unless>
+```
+Using expression evaluation via `${•}`, you can use virtually any python expression evaluating to a Boolean:
+
+```xml
+<xacro:property name="var" value="useit"/>
+<xacro:if value="${var == 'useit'}"/>
+<xacro:if value="${var.startswith('use') and var.endswith('it')}"/>
+
+<xacro:property name="allowed" value="${[1,2,3]}"/>
+<xacro:if value="${1 in allowed}"/>
+```
+
+## Loops
+
+Loops are currently not directly supported.
+However, by recursively calling a macro, it is possible to unroll a loop and generate multiple similar XML snippets for a list of items:
+
+```xml
+<robot name="loop example" xmlns:xacro="http://www.ros.org/wiki/xacro">
+	<xacro:macro name="loop" params="items:=^">
+		<xacro:if value="${items}">
+			<!-- pop first item from list -->
+			<xacro:property name="item" value="${items.pop(0)}"/>
+
+			<item>${item}</item>
+
+			<!-- recursively call myself -->
+			<xacro:loop/>
+		</xacro:if>
+	</xacro:macro>
+
+	<!-- define the list of items to iterate -->
+	<xacro:property name="items" value="${[1,2,3,4,5]}" />
+
+	<xacro:loop items="${list(items)}"/>
+	Passing a list copy, the original list is untouched: ${items}
+
+	<xacro:loop items="${items}" />
+	Passing the list directly, it is emptied: ${items}
+</robot>
+```
+
 # `rospack` commands
 
 `xacro` supports all `rospack` commands that are supported by `roslaunch` as well (with the exception of `eval`). They are accessed via dollared parentheses `$(•)`:
@@ -199,3 +269,28 @@ Subsequently, you can access the namespaced macros and properties via:
 - `<foo value="$(arg my_argument)" />`: retrieve (cmdline) argument
 
 Note, that you cannot nest `$(•)` expressions.
+
+# Comment handling
+
+## Removal of comments
+
+All comments in front of xacro-specific tags are automatically removed during processing as they are considered to refer to the corresponding xacro command (e.g. explaining a macro call). If you want to keep a comment in the final document, separate it with an empty line from the macro:
+```xml
+<!-- Comments separated by a newline from a xacro-specific tag will be kept -->
+
+<!-- Comments preceeding a xacro-specific tag will be removed -->
+<!-- This includes multi-line comments -->
+<xacro:macro name="my_macro" params="x">
+```
+
+## Processing expressions in comments
+
+By default, XML comments are not processed by `xacro`. 
+However, comment evaluation can be enabled with a special comment:
+
+`<!-- xacro:eval-comments -->` or `<!-- xacro:eval-comments:on -->`
+
+Comment evaluation will stay active for all subsequent comments until:
+- the current XML tag's scope is left (or a new tag entered)
+- another tag or non-whitespace text is processed
+- it becomes explicitly disabled via: `<!-- xacro:eval-comments:off -->`
