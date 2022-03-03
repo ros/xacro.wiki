@@ -28,7 +28,7 @@ which expands to:
 </robot>
 ```
 
-# Variables
+# Variables and Expressions
 
 ## Arguments vs. properties
 
@@ -58,7 +58,7 @@ More specifically, dollar-braces expressions must not contain braces themselves.
 For this reason, it is not possible to use the python notation `{"a": 1, "b": 2}` to declare a dictionary.
 Use `${dict(a=1, b=2)}` instead.
 
-## Available functions and symbols
+### Available functions and symbols
   - Symbols and functions from python's `math` module are directly accessible, e.g. `pi`, `sin`, `exp`
   - Most builtin python functions and types are available within the `python` namespace, i.e. via `python.round(•)`:  
   [`list`](https://docs.python.org/3/library/functions.html#func-list), [`dict`](https://docs.python.org/3/library/functions.html#func-dict), [`map`](https://docs.python.org/3/library/functions.html#map), [`len`](https://docs.python.org/3/library/functions.html#len), [`str`](https://docs.python.org/3/library/functions.html#func-str), [`float`](https://docs.python.org/3/library/functions.html#float), [`int`](https://docs.python.org/3/library/functions.html#int), `True`, `False`, [`min`](https://docs.python.org/3/library/functions.html#min), [`max`](https://docs.python.org/3/library/functions.html#max), `None`, [`round`](https://docs.python.org/3/library/functions.html#round),
@@ -76,23 +76,34 @@ Use `${dict(a=1, b=2)}` instead.
     `list`, `dict`, `map`, `len`, `str`, `float`, `int`, `bool`, `True`, `False`, `min`, `max`, `round`  
     However, to reduce namespace pollution, most symbols are available via a namespace only.
 
-## Escaping $
-
-If you want to have a literal `${` or `$(` in the final document, you should escape the dollar sign as `$${` or `$$(`.
-
-## Evaluation order
+### Evaluation order
 
 Historically, `xacro` uses _lazy_ evaluation of property expressions. That is, for properties defined via  
 `<xacro:property name="param_name" value="${expression}" />`  
 the corresponding value expression is not immediately evaluated, but only the _first time_ the property is actually used.  
 This allows to define properties in arbitrary order:
-  ```xml
-  <!-- Definition of var2 uses var1, which is only defined later -->
-  <xacro:property name="var2" value="${2*var1}" />
-  <xacro:property name="var1" value="42" />
-  <!-- As long as we use var2 only if everything required is actually defined, that's fine: -->
-  ${var2}
-  ```
+```xml
+<!-- Definition of var2 uses var1, which is only defined later -->
+<xacro:property name="var2" value="${2*var1}" />
+<xacro:property name="var1" value="42" />
+<!-- As long as we use var2 only if everything required is actually defined, that's fine: -->
+${var2}
+```
+However, lazy evaluation prohibits recursive evaluation and property reassignment.  
+To allow that, you can disable lazy evaluation like this:  
+`<xacro:property name="text" value="${text.lower()}" lazy_eval="false"/>`
+
+## `rospack` commands: `$(•)`
+
+`xacro` supports all `rospack` commands that are supported by `roslaunch` as well (with the exception of `eval`). They are accessed via dollared parentheses `$(•)`:
+- `<foo value="$(find xacro)" />`: retrieve ROS package folder
+- `<foo value="$(arg my_argument)" />`: retrieve (cmdline) argument
+
+Note, that you cannot nest `$(•)` expressions.
+
+## Escaping $
+
+If you want to have a literal `${` or `$(` in the final document, you should escape the dollar sign as `$${` or `$$(`.
 
 ## Property blocks
 
@@ -262,14 +273,6 @@ However, by recursively calling a macro, it is possible to unroll a loop and gen
 	Passing the list directly, it is emptied: ${items}
 </robot>
 ```
-
-# `rospack` commands
-
-`xacro` supports all `rospack` commands that are supported by `roslaunch` as well (with the exception of `eval`). They are accessed via dollared parentheses `$(•)`:
-- `<foo value="$(find xacro)" />`: retrieve ROS package folder
-- `<foo value="$(arg my_argument)" />`: retrieve (cmdline) argument
-
-Note, that you cannot nest `$(•)` expressions.
 
 # Comment handling
 
