@@ -51,15 +51,21 @@ Dollar-braces `${•}` allow evaluation of arbitrary python expressions. This al
 - simple access to property values: `${param_name}`
 - complex math expression: `${(angle/pi * radius)**2 + 1e-8}`
 - python list comprehension: `${[x**2 for x in range(10)]}`
-- function application: `${radians(90)}`, `${degrees(pi)}`, `${sin(angle)**2 + cos(angle)**2}`  
-  **Available functions and symbols**:  
+- function application: `${radians(90)}`, `${degrees(pi)}`, `${sin(angle)**2 + cos(angle)**2}`
+
+Note that due to limitations of the xacro parser, you cannot nest `${•}` expressions.
+More specifically, dollar-braces expressions must not contain braces themselves. 
+For this reason, it is not possible to use the python notation `{"a": 1, "b": 2}` to declare a dictionary.
+Use `${dict(a=1, b=2)}` instead.
+
+## Available functions and symbols
   - Symbols and functions from python's `math` module are directly accessible, e.g. `pi`, `sin`, `exp`
   - Most builtin python functions and types are available within the `python` namespace, i.e. via `python.round(•)`:  
   [`list`](https://docs.python.org/3/library/functions.html#func-list), [`dict`](https://docs.python.org/3/library/functions.html#func-dict), [`map`](https://docs.python.org/3/library/functions.html#map), [`len`](https://docs.python.org/3/library/functions.html#len), [`str`](https://docs.python.org/3/library/functions.html#func-str), [`float`](https://docs.python.org/3/library/functions.html#float), [`int`](https://docs.python.org/3/library/functions.html#int), `True`, `False`, [`min`](https://docs.python.org/3/library/functions.html#min), [`max`](https://docs.python.org/3/library/functions.html#max), `None`, [`round`](https://docs.python.org/3/library/functions.html#round),
   [`all`](https://docs.python.org/3/library/functions.html#all), [`any`](https://docs.python.org/3/library/functions.html#any), [`complex`](https://docs.python.org/3/library/functions.html#complex), [`divmod`](https://docs.python.org/3/library/functions.html#divmod), [`enumerate`](https://docs.python.org/3/library/functions.html#enumerate), [`filter`](https://docs.python.org/3/library/functions.html#filter), [`frozenset`](https://docs.python.org/3/library/functions.html#frozenset), [`hash`](https://docs.python.org/3/library/functions.html#hash), [`isinstance`](https://docs.python.org/3/library/functions.html#isinstance), [`issubclass`](https://docs.python.org/3/library/functions.html#issubclass),
   [`ord`](https://docs.python.org/3/library/functions.html#ord), [`repr`](https://docs.python.org/3/library/functions.html#repr), [`reversed`](https://docs.python.org/3/library/functions.html#reversed), [`slice`](https://docs.python.org/3/library/functions.html#slice), [`set`](https://docs.python.org/3/library/functions.html#func-set), [`sum`](https://docs.python.org/3/library/functions.html#sum), [`tuple`](https://docs.python.org/3/library/functions.html#func-tuple), [`type`](https://docs.python.org/3/library/functions.html#type), [`zip`](https://docs.python.org/3/library/functions.html#zip)
   - xacro-specific functions are available within the `xacro` namespace:
-    - [`load_yaml(file)`](#loadyaml): load a `.yaml` file and expose its content as a _dotified_ dictonary (or list)  
+    - [`load_yaml(file)`](#load_yaml): load a `.yaml` file and expose its content as a _dotified_ dictonary (or list)  
       This is useful for larger sets of parameters, e.g. calibration settings.
     - `dotify(dict)`: Facilitate dictionary access by providing dotified member access: `d.member ≡ d['member']`
     - `[message,warning,error](*args, print_location=[True|False])`: `print(*args)` a message to `stderr`.  
@@ -69,11 +75,6 @@ Dollar-braces `${•}` allow evaluation of arbitrary python expressions. This al
   - Some commonly used functions and types are directly accessible as well, i.e. without the `python` namespace:  
     `list`, `dict`, `map`, `len`, `str`, `float`, `int`, `bool`, `True`, `False`, `min`, `max`, `round`  
     However, to reduce namespace pollution, most symbols are available via a namespace only.
-
-Note that due to limitations of the xacro parser, you cannot nest `${•}` expressions.
-More specifically, dollar-braces expressions must not contain braces themselves. 
-For this reason, it is not possible to use the python notation `{"a": 1, "b": 2}` to declare a dictionary.
-Use `${dict(a=1, b=2)}` instead.
 
 ## Escaping $
 
