@@ -298,3 +298,7 @@ Comment evaluation will stay active for all subsequent comments until:
 - the current XML tag's scope is left (or a new tag entered)
 - another tag or non-whitespace text is processed
 - it becomes explicitly disabled via: `<!-- xacro:eval-comments:off -->`
+
+# Example
+
+A real-world example illustrating the use of extended xacro features can be found in https://github.com/ubi-agni/human_hand.
