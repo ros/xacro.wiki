@@ -128,7 +128,7 @@ The following example declares a macro called `my_macro` with parameters `name`,
 - single-starred, e.g. `*block1`: the block will be inserted as-is.
 - double-starred, e.g. `**block2`: only the block's content is inserted. Its root tag (and all its attributes) will be discarded.
 
-Block parameters will be associated to provided blocks in positional order. Use can use blocks multiple times, of course, and re-order them arbitrarily.
+Block parameters will be associated to provided blocks in positional order. Users can use blocks multiple times, of course, and re-order them arbitrarily.
 ```xml
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 	<xacro:property name="prop" value="outer value" />
