@@ -207,6 +207,8 @@ Relative filenames are interpreted relative to the currently processed file. Not
 Macros and properties included from files are imported into the current scope by default. To avoid name conflicts when importing multiple files, you can explicitly declare a namespace to import into via the `ns` attribute:  
 `<xacro:include filename="other.xacro" ns="other"/>`
 
+Only one file can be included into one namespace. Including a second file into a namespace will overwrite the first.
+
 Subsequently, you can access the namespaced macros and properties via:
 `other.macro` and `other.property`.
 
